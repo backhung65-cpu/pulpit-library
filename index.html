@@ -23,7 +23,7 @@
 <style>
 :root{--ink:#0a1020;--navy:#111827;--body:#334155;--mute:#5b687c;--line:#e2e8f0;--surface:#f1f5f9;--blue:#154fdf}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--body);font:400 1.125rem/1.7 "Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.012em;word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit;text-underline-offset:.25em}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -46,11 +46,31 @@ p{margin:.75rem 0 0;max-width:38rem}
 .get .quiet{margin:0}
 /* 성경 66권 책장 */
 .case{margin-top:clamp(2.5rem,6vw,4.5rem);display:grid;gap:1.5rem}
-.row{display:flex;gap:3px;align-items:flex-end;border-bottom:2px solid var(--ink);height:clamp(6.5rem,13vw,11rem)}
-.book{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding-top:.6rem;font-size:clamp(.5rem,1.25vw,1rem);line-height:1.25;font-weight:600;color:var(--mute);text-align:center;transform-origin:bottom;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.row{display:flex;gap:3px;align-items:flex-end;position:relative;height:clamp(6.5rem,13vw,11rem)}
+.row::after{content:"";position:absolute;inset:auto 0 -2px;height:3px;background:var(--ink);pointer-events:none;z-index:1}
+.book{appearance:none;border:0;margin:0;cursor:pointer;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:.6rem 0 0;font:600 clamp(.5rem,1.25vw,1rem)/1.25 inherit;font-family:inherit;color:var(--mute);text-align:center;transform-origin:bottom;touch-action:pan-y;will-change:transform}
 .book.on{color:var(--ink);font-weight:800}
 .gap{flex:0 0 clamp(4px,1vw,14px)}
-@keyframes rise{from{transform:scaleY(0)}}
+/* 펼친 책 */
+.tome{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgb(255 255 255 / calc(var(--veil,1) * .92));overflow:hidden;perspective:1800px}
+.tome[open]{display:grid;place-items:center}
+.tome::backdrop{background:none}
+.leaf{position:relative;width:min(23rem,43vw);height:min(31rem,74vh);transform-style:preserve-3d}
+.sheet,.cover,.cover>*{position:absolute;inset:0}
+.sheet{background:#fff;border:1px solid var(--line);border-left:0;border-radius:0 14px 14px 0;padding:4.25rem 2rem 1.5rem;overflow:auto}
+.cover{transform-origin:left;transform-style:preserve-3d;pointer-events:none}
+.cover>*{backface-visibility:hidden;background:var(--fill)}
+.front{display:grid;place-items:center;padding:1rem;border-radius:0 14px 14px 0;color:var(--ink);font-weight:800;font-size:clamp(1.75rem,3.4vw,2.75rem);letter-spacing:-.045em;text-align:center;line-height:1.15}
+.inside{transform:rotateY(180deg);border-radius:14px 0 0 14px;padding:2rem;display:flex;flex-direction:column;justify-content:flex-end}
+.tome-name{font-size:clamp(1.75rem,3.4vw,2.75rem)}
+.inside p{color:var(--ink);margin-top:.35rem}
+.tome-list{list-style:none;margin:0;padding:0}
+.tome-list li{padding:1rem 0;border-bottom:1px solid var(--line);display:grid;line-height:1.5}
+.tome-list strong{color:var(--ink);font-size:1.1875rem}
+.tome-list span{color:var(--mute);font-size:1rem}
+.tome-empty{margin:0}
+.tome-close{position:absolute;top:.9rem;right:1rem;border:0;cursor:pointer;font-family:inherit}
+.reading{overflow:hidden}
 .note{font-size:1rem;color:var(--mute);margin-top:.75rem}
 section.wrap{margin-top:clamp(5rem,11vw,9rem)}
 .shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:16px;margin-top:2rem}
@@ -70,8 +90,9 @@ code{font:500 .9375rem/1.6 Consolas,monospace;overflow-wrap:anywhere;background:
 .phone{display:none}
 footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding:2rem 0 4rem;font-size:1rem;color:var(--mute)}
 @media(min-width:60rem){.two{grid-template-columns:1fr 1fr;gap:4rem}.side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4rem;align-items:start}.side .facts,.side .steps{margin-top:.5rem}}
-@media(max-width:47.99rem){.row{overflow:hidden}.phone{display:block}.book{padding-top:.4rem}}
-@media(prefers-reduced-motion:reduce){.book{animation:none}html{scroll-behavior:auto}}
+@media(max-width:47.99rem){.phone{display:block}.row{height:4.75rem;gap:2px}.case{gap:1.1rem}.book{padding-top:.4rem;font-size:.8125rem;line-height:1.15}
+.leaf{width:min(21rem,88vw);height:min(20rem,42dvh)}.sheet{border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:1rem 1.25rem 1rem}.cover{transform-origin:top}.front{border-radius:0 0 14px 14px}.inside{transform:rotateX(180deg);border-radius:14px 14px 0 0;padding:1.25rem}.tome-close{top:auto;bottom:1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -88,8 +109,8 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
       <p class="quiet">시험 공개판 <span data-version></span>. 윈도우와 맥에서 씁니다. <a href="#get">모두 보기</a></p>
     </div>
     <p class="quiet phone">윈도우 PC나 맥에서 이 주소를 열어 내려받아 주세요. 휴대폰용은 아직 없습니다.</p>
-    <div class="case" id="case" role="img" aria-label="성경 66권이 꽂힌 책장. 설교한 책이 진하게 보입니다."></div>
-    <p class="note">설교한 책은 진하게 드러납니다. 책을 누르면 그 책으로 한 설교가 모입니다.</p>
+    <div class="case" id="case" role="group" aria-label="성경 66권이 꽂힌 예시 책장. 화살표로 옮기고 Enter로 펼칩니다."></div>
+    <p class="note">설교한 책은 진하게 드러납니다. 책을 눌러 펼쳐 보세요. 담긴 설교는 지어낸 예시입니다.</p>
   </div>
 
   <section class="wrap">
@@ -151,7 +172,14 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
   </section>
 </main>
 <footer><div class="wrap">강단 서재. 목회 AI 연구소에서 만듭니다. 화면 속 설교는 모두 지어낸 예시입니다.</div></footer>
+<dialog class="tome" id="tome" aria-labelledby="tome-name">
+  <div class="leaf">
+    <div class="sheet"><ul class="tome-list"></ul><p class="tome-empty">설교 원고를 넣으면 본문을 읽어 이 책에 꽂습니다.</p><button type="button" class="pill tome-close">덮기</button></div>
+    <div class="cover"><div class="front" aria-hidden="true"></div><div class="inside"><h2 class="tome-name" id="tome-name"></h2><p class="tome-count"></p></div></div>
+  </div>
+</dialog>
 <script src="release.js"></script>
+<script src="shelf.js"></script>
 <script>
 const R=window.RELEASE;
 document.querySelectorAll("[data-file]").forEach(a=>{a.href=R.files[a.dataset.file].url});
@@ -160,12 +188,6 @@ if(/Mac/.test(navigator.platform)&&!navigator.maxTouchPoints){const h=document.q
 document.querySelector("[data-version]").textContent=R.version;
 document.querySelectorAll("[data-size]").forEach(e=>{e.textContent=R.files[e.dataset.size].size});
 document.querySelectorAll("[data-hash]").forEach(e=>{e.textContent=R.files[e.dataset.hash].sha256});
-const shelves=["창 출 레 민 신|수 삿 룻 삼상 삼하 왕상 왕하 대상 대하 스 느 에|욥 시 잠 전 아","사 렘 애 겔 단|호 욜 암 옵 욘 미 나 합 습 학 슥 말","마 막 눅 요 행|롬 고전 고후 갈 엡 빌 골 살전 살후 딤전 딤후 딛 몬|히 약 벧전 벧후 요일 요이 요삼 유 계"];
-const on=new Set(["창","시","사","눅","요","롬","빌"]),stops=[[234,72,225],[250,138,249],[168,174,254],[100,150,253],[21,128,253],[21,79,223]];
-const tint=t=>{const x=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(x));return stops[i].map((c,k)=>Math.round(c+(stops[i+1][k]-c)*(x-i)))};
-let n=0;const box=document.getElementById("case");
-for(const s of shelves){const row=document.createElement("div");row.className="row";s.split("|").forEach((g,i)=>{if(i){const d=document.createElement("i");d.className="gap";row.append(d)}
-for(const b of g.split(" ")){const e=document.createElement("span"),c=tint(n/65).join(" ");e.className="book"+(on.has(b)?" on":"");e.style.cssText=`height:${74+((n*37)%23)}%;background:rgb(${c} / ${on.has(b)?.62:.13});animation-delay:${n*9}ms`;e.innerHTML=[...b].join("<br>");row.append(e);n++}});box.append(row)}
 </script>
 </body>
 </html>
