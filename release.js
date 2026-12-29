@@ -1,0 +1,1 @@
+window.RELEASE = { version: "0.1.0", size: "148MB", url: "https://github.com/backhung65-cpu/pulpit-library/releases/download/v0.1.0/PulpitLibrary-Setup-0.1.0.exe", sha256: "92d087c78ab2d638b7b3be3a8a6d02e73b4ca88fac2f7df3a4c8853bb8307578" };
