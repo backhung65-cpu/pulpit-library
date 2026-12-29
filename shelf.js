@@ -27,7 +27,7 @@
     e.append(...[...b.short].map((ch) => Object.assign(document.createElement("span"), { textContent: ch })));
     e.style.height = `${74 + ((i * 37) % 23)}%`;
     // 비치는 색을 흰 바탕에 미리 섞어, 책이 겹쳐도 글자가 비치지 않게 한다
-    const a = had ? 0.62 : 0.13; b.fill = `rgb(${c.map((v) => Math.round(255 + (v - 255) * a)).join(" ")})`; e.style.background = b.fill;
+    const a = had ? 0.62 : 0.13; b.fill = `rgb(${c.map((v) => Math.round(255 + (v - 255) * a)).join(" ")})`; b.pale = `rgb(${c.map((v) => Math.round(255 + (v - 255) * 0.13)).join(" ")})`; e.style.background = b.fill;
     Object.assign(b, { i, e, up: spring(calm.matches ? 0 : -1), lift: spring(0, 230, 11), lean: spring(0, 190, 10), wait: i * 0.012 });
     e.addEventListener("click", () => open(b));
   });
@@ -60,6 +60,16 @@
     if (busy) requestAnimationFrame(tick); else running = false;
   }
   function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+
+  // 첫 장면(motion.js)이 원고를 꽂을 때 쓴다: 꽂히기 전에는 옅고, 꽂히면 제 색을 찾으며 튄다
+  const find = (short) => BOOKS.find((b) => b.short === short);
+  window.shelf = {
+    calm: () => calm.matches,
+    empty: (short) => { find(short).e.style.background = find(short).pale; },
+    spot: (short) => find(short).e.getBoundingClientRect(),
+    land: (short) => { const b = find(short); b.e.style.background = b.fill; b.lift.v = -170; for (const o of BOOKS) { const d = o.i - b.i; if (d && Math.abs(d) < 4 && o.e.parentNode === b.e.parentNode) o.lean.v += Math.sign(d) * 70 / Math.abs(d); } wake(); },
+    fill: (short) => { find(short).e.style.background = find(short).fill; },
+  };
 
   // 손이나 마우스가 가까운 책일수록 높이 솟고, 옆 책은 바깥으로 기운다
   let near = null;
