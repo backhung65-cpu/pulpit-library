@@ -54,6 +54,7 @@ try {
   await p.getByRole("button", { name: /봉하기/ }).click(); await p.getByText("목자가 함께하신다").first().waitFor(); ok("한 주 플래너", true); await p.screenshot({ path: `${shots}/week.png` });
   // 플래너에서 쓰고 마치면 책장에 꽂힌다
   await p.getByRole("button", { name: /^금요일/ }).click(); await p.getByRole("button", { name: "원고 쓰기" }).click(); await p.waitForURL(/\/d\//); await p.locator(".fields textarea").last().fill("플래너에서 쓴 원고입니다."); await p.getByText("저장됨").waitFor();
+  await p.getByRole("button", { name: "임시 저장", exact: true }).click(); ok("임시 저장", await p.getByText(/에 임시 저장했습니다/).first().waitFor().then(() => true, () => false));
   await p.goto(`${B}/week`); await p.getByRole("button", { name: /^금요일/ }).click(); await p.getByRole("button", { name: "설교 마치고 서재에 꽂기" }).click(); await p.locator(".finish").getByLabel("제목").fill("플래너의 설교"); await p.getByRole("button", { name: "서재에 꽂기", exact: true }).click();
   await p.getByRole("link", { name: "서재에서 보기" }).click(); await p.waitForURL(/\?book=/); ok("마치면 서재에 꽂힘", await p.getByRole("link", { name: /플래너의 설교/ }).first().waitFor().then(() => true, () => false)); await p.screenshot({ path: `${shots}/shelf.png` });
   ok("화면 오류 없음", !errs.length, errs.join(" ").slice(0, 300));

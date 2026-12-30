@@ -27,13 +27,12 @@ jobs:
         run: |
           mkdir -p /tmp/new /tmp/old
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*-mac-$CHIP.zip" --dir /tmp &
-          gh release download "v$OLD" --repo "$GITHUB_REPOSITORY" --pattern "*-mac-$CHIP.dmg" --dir /tmp & wait
+          gh release download "v$OLD" --repo "$GITHUB_REPOSITORY" --pattern "*-mac-$CHIP.zip" --dir /tmp & wait
           shasum -a 256 /tmp/Pulpit*
       - name: 풀고 서명 보기
         run: |
           ditto -x -k "/tmp/PulpitLibrary-$VERSION-mac-$CHIP.zip" /tmp/new
-          hdiutil attach -nobrowse -mountpoint /tmp/dmg "/tmp/PulpitLibrary-$OLD-mac-$CHIP.dmg"
-          cp -R /tmp/dmg/PulpitLibrary.app /tmp/old/ && hdiutil detach /tmp/dmg
+          ditto -x -k "/tmp/PulpitLibrary-$OLD-mac-$CHIP.zip" /tmp/old
           codesign --verify --deep --strict --verbose=2 /tmp/new/PulpitLibrary.app
           codesign -dvv /tmp/new/PulpitLibrary.app
           lipo -archs /tmp/new/PulpitLibrary.app/Contents/MacOS/PulpitLibrary
