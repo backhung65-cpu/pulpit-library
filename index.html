@@ -194,7 +194,7 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
   <section class="wrap two">
     <div>
       <h2>월요일부터 나누어 준비합니다</h2>
-      <p>월요일에 본문과 목적, 한 문장을 정하면 그 결정이 한 주 내내 맨 위에 보입니다. 하루에 할 일은 세 가지를 넘지 않고, 토요일은 기도로 준비합니다.</p>
+      <p>월요일에 본문과 목적, 한 문장을 정하면 그 결정이 한 주 내내 맨 위에 보입니다. 하루에 할 일은 세 가지를 넘지 않고, 토요일은 기도로 준비합니다. 설교를 마치면 그대로 서재의 책장에 꽂힙니다.</p>
       <img class="shot" loading="lazy" src="img/week.jpg" width="1440" height="900" alt="이번 주의 결정과 오늘 할 일이 나온 한 주 플래너 화면">
     </div>
     <div>
@@ -228,10 +228,11 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
       <h2>내려받아 설치하기</h2>
       <p>컴퓨터에 약 600MB의 빈 자리가 필요합니다.</p>
       <ul class="files">
-        <li><div><h3>윈도우</h3><p>윈도우 10과 11 (64비트), <span data-size="win"></span></p></div><a class="pill" data-file="win" href="#get" aria-label="윈도우용 내려받기">내려받기</a></li>
-        <li><div><h3>맥, 애플 칩</h3><p>M1 이후의 맥, <span data-size="apple"></span></p></div><a class="pill" data-file="apple" href="#get" aria-label="맥 애플 칩용 내려받기">내려받기</a></li>
-        <li><div><h3>맥, 인텔 칩</h3><p>인텔 맥, <span data-size="intel"></span></p></div><a class="pill" data-file="intel" href="#get" aria-label="맥 인텔 칩용 내려받기">내려받기</a></li>
+        <li><div><h3>윈도우</h3><p>윈도우 10과 11 (64비트), <span data-size="win"></span>, 버전 <span data-ver="win"></span></p></div><a class="pill" data-file="win" href="#get" aria-label="윈도우용 내려받기">내려받기</a></li>
+        <li><div><h3>맥, 애플 칩</h3><p>M1 이후의 맥, <span data-size="apple"></span>, 버전 <span data-ver="apple"></span></p></div><a class="pill" data-file="apple" href="#get" aria-label="맥 애플 칩용 내려받기">내려받기</a></li>
+        <li><div><h3>맥, 인텔 칩</h3><p>인텔 맥, <span data-size="intel"></span>, 버전 <span data-ver="intel"></span></p></div><a class="pill" data-file="intel" href="#get" aria-label="맥 인텔 칩용 내려받기">내려받기</a></li>
       </ul>
+      <p class="quiet" data-behind hidden>맥용은 아직 버전 <span data-ver="apple"></span>입니다. 설교를 마치고 서재에 꽂는 기능은 다음 맥용에 들어갑니다.</p>
       <p class="quiet">맥은 macOS 13(Ventura) 이상에서 씁니다. 어느 맥인지 모르시면 화면 왼쪽 위 사과 메뉴의 “이 Mac에 관하여”를 보세요. “칩”에 Apple이 있으면 애플 칩, “프로세서”에 Intel이 있으면 인텔 칩입니다.</p>
     </div>
     <ol class="steps">
@@ -268,6 +269,8 @@ document.querySelectorAll("[data-file]").forEach(a=>{a.href=R.files[a.dataset.fi
 // 맥의 칩은 브라우저가 알려주지 않으므로 고르는 자리로 보낸다
 if(/Mac/.test(navigator.platform)&&!navigator.maxTouchPoints){const h=document.querySelector("[data-hero]");h.href="#get";h.textContent="맥용 내려받기"}
 document.querySelector("[data-version]").textContent=R.version;
+document.querySelectorAll("[data-ver]").forEach(e=>{e.textContent=R.files[e.dataset.ver].version});
+document.querySelector("[data-behind]").hidden=R.files.apple.version===R.version;
 document.querySelectorAll("[data-size]").forEach(e=>{e.textContent=R.files[e.dataset.size].size});
 document.querySelectorAll("[data-hash]").forEach(e=>{e.textContent=R.files[e.dataset.hash].sha256});
 </script>
