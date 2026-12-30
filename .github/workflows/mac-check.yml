@@ -1,0 +1,51 @@
+name: 맥에서 켜 보기
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "시험할 릴리스", required: true }
+      version: { description: "새 버전", required: true }
+      old: { description: "견줄 옛 버전", required: true }
+permissions:
+  contents: write # 아직 공개하지 않은 초안의 파일을 받으려면 필요하다
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chip: apple, os: macos-15 }
+          - { chip: intel, os: macos-15-intel }
+    name: ${{ matrix.chip }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env: { CHIP: "${{ matrix.chip }}", VERSION: "${{ inputs.version }}", OLD: "${{ inputs.old }}", TAG: "${{ inputs.tag }}" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - name: 설치 파일 받기
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/new /tmp/old
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*-mac-$CHIP.zip" --dir /tmp &
+          gh release download "v$OLD" --repo "$GITHUB_REPOSITORY" --pattern "*-mac-$CHIP.dmg" --dir /tmp & wait
+          shasum -a 256 /tmp/Pulpit*
+      - name: 풀고 서명 보기
+        run: |
+          ditto -x -k "/tmp/PulpitLibrary-$VERSION-mac-$CHIP.zip" /tmp/new
+          hdiutil attach -nobrowse -mountpoint /tmp/dmg "/tmp/PulpitLibrary-$OLD-mac-$CHIP.dmg"
+          cp -R /tmp/dmg/PulpitLibrary.app /tmp/old/ && hdiutil detach /tmp/dmg
+          codesign --verify --deep --strict --verbose=2 /tmp/new/PulpitLibrary.app
+          codesign -dvv /tmp/new/PulpitLibrary.app
+          lipo -archs /tmp/new/PulpitLibrary.app/Contents/MacOS/PulpitLibrary
+          echo "애플 인증이 없으니 아래 둘은 모두 거절되는 것이 맞다. 까닭이 같은지 본다"
+          for w in old new; do spctl -a -vv -t exec "/tmp/$w/PulpitLibrary.app" || true; done
+      - name: 켜 보기
+        working-directory: .github/mac-check
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.66.1
+          E=PulpitLibrary.app/Contents/MacOS/PulpitLibrary
+          node smoke.mjs "/tmp/new/$E" shots
+          node upgrade.mjs "/tmp/old/$E" "/tmp/new/$E" "$VERSION"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: "shots-${{ matrix.chip }}", path: .github/mac-check/shots, retention-days: 3, include-hidden-files: true }
