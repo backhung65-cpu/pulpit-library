@@ -1,8 +1,8 @@
 (() => {
   const at = (v, name) => "https://github.com/backhung65-cpu/pulpit-library/releases/download/v" + v + "/" + name;
-  window.RELEASE = { version: "0.5.0", files: {
-    win: { version: "0.5.0", url: at("0.5.0", "PulpitLibrary-Setup-0.5.0.exe"), size: "151MB", sha256: "f0562359524f111c44ea196b433f5eff98855db62d4b78aecd7b8dd8905ab7de" },
-    apple: { version: "0.5.0", url: at("0.5.0", "PulpitLibrary-0.5.0-mac-apple.zip"), size: "173MB", sha256: "a77727bd98b33787043bb03c3b4b6fd20eb4035de6addb22c222cd79d218ee74" },
-    intel: { version: "0.5.0", url: at("0.5.0", "PulpitLibrary-0.5.0-mac-intel.zip"), size: "180MB", sha256: "d6417e4d5e1f9724f9a23d3808d294224684475065b43e2cc53a79bbef404906" },
+  window.RELEASE = { version: "0.5.1", files: {
+    win: { version: "0.5.1", url: at("0.5.1", "PulpitLibrary-Setup-0.5.1.exe"), size: "151MB", sha256: "3013842e1dad120b583d6ec84124a9cb0d6b842027d9736070c81a492f9a3838" },
+    apple: { version: "0.5.1", url: at("0.5.1", "PulpitLibrary-0.5.1-mac-apple.zip"), size: "173MB", sha256: "d5a9f8ff623cd9d1a6012f6bb1030d974b78e80d1cbb27737f43116351764157" },
+    intel: { version: "0.5.1", url: at("0.5.1", "PulpitLibrary-0.5.1-mac-intel.zip"), size: "180MB", sha256: "38bb0b1da5a34dd1b9b6a565585ab202bdc033062550f124071c0fcd34837eea" },
   } };
 })();
