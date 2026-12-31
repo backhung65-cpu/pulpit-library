@@ -1,0 +1,58 @@
+# 공개 저장소의 .github/workflows에 둔다. 초안 릴리스에 올린 묶음(mac-src.zip, 빌드 결과만)을 받아 맥에서 앱을 만들고 켜 본 뒤, 통과한 것만 같은 초안에 올린다
+name: 맥용 만들기
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "새 버전", required: true }
+      old: { description: "견줄 옛 버전", required: true }
+permissions:
+  contents: write # 공개하지 않은 초안의 파일을 받고 올린다
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chip: apple, os: macos-15 }
+          - { chip: intel, os: macos-15-intel }
+    name: ${{ matrix.chip }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: { CHIP: "${{ matrix.chip }}", VERSION: "${{ inputs.version }}", OLD: "${{ inputs.old }}" }
+    steps:
+      - uses: actions/setup-node@v5
+        with: { node-version: "24.12.0" }
+      - name: 묶음과 옛 판 받기
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern mac-src.zip --dir /tmp
+          gh release download "v$OLD" --repo "$GITHUB_REPOSITORY" --pattern "*-mac-$CHIP.zip" --dir /tmp
+          mkdir -p src /tmp/old /tmp/new && ditto -x -k /tmp/mac-src.zip src
+          ditto -x -k "/tmp/PulpitLibrary-$OLD-mac-$CHIP.zip" /tmp/old
+          test "$(node -p 'require("./src/shell/package.json").version')" = "$VERSION"
+      - name: 만들기
+        working-directory: src
+        run: |
+          npm ci --no-audit --no-fund
+          node node_modules/electron/install.js
+          node build.mjs
+          ditto -c -k --keepParent "$(ls -d out/mac*/PulpitLibrary.app)" "PulpitLibrary-$VERSION-mac-$CHIP.zip"
+      - name: 나눠 줄 파일을 풀어 서명 보기
+        run: |
+          ditto -x -k "src/PulpitLibrary-$VERSION-mac-$CHIP.zip" /tmp/new
+          codesign --verify --deep --strict --verbose=2 /tmp/new/PulpitLibrary.app
+          lipo -archs /tmp/new/PulpitLibrary.app/Contents/MacOS/PulpitLibrary
+      - name: 켜 보기
+        working-directory: src
+        run: |
+          E=PulpitLibrary.app/Contents/MacOS/PulpitLibrary
+          node smoke.mjs "/tmp/new/$E" shots
+          node upgrade.mjs "/tmp/old/$E" "/tmp/new/$E" "$VERSION"
+      - name: 통과한 파일을 초안에 올리기
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          shasum -a 256 "src/PulpitLibrary-$VERSION-mac-$CHIP.zip"
+          gh release upload "v$VERSION" "src/PulpitLibrary-$VERSION-mac-$CHIP.zip" --repo "$GITHUB_REPOSITORY"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: "shots-${{ matrix.chip }}", path: src/shots, retention-days: 3 }
