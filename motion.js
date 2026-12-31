@@ -88,6 +88,31 @@
     await type($(".typed", b), LINE, 55, alive);
   };
 
+  /* [[ 로 지난 설교를 고르면 그 설교에 오늘의 문장이 와서 붙는다 */
+  const TIE = $("#tie .typed").textContent;
+  const tiePrepare = (b) => {
+    b.querySelectorAll(".pane").forEach((p) => { p.style.minHeight = ""; });
+    const t = $(".typed", b); t.textContent = TIE; t.classList.remove("on"); t.classList.add("tied"); $(".quote", b).style.height = ""; $(".rest", b).style.opacity = "";
+    b.querySelectorAll(".pane").forEach((p) => { p.style.minHeight = `${p.offsetHeight}px`; });
+    t.textContent = ""; t.classList.remove("tied"); $(".rest", b).style.opacity = "0"; $(".quote", b).style.height = "0";
+  };
+  const tiePlay = async (b, alive) => {
+    const t = $(".typed", b), rest = $(".rest", b), quote = $(".quote", b), inner = quote.firstElementChild;
+    await wait(500); await type(t, "[[달려오", 130, alive); if (!alive()) return;
+    t.textContent = TIE; t.classList.add("tied"); run(t, [{ backgroundColor: "rgb(168 174 254/.6)" }, { backgroundColor: "rgb(168 174 254/0)" }], { duration: 900, easing: "ease-out", fill: "none" });
+    await wait(450); if (!alive()) return;
+    rest.style.opacity = ""; run(rest, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out", fill: "none" });
+    await wait(650); if (!alive()) return;
+    const base = b.getBoundingClientRect(), from = t.getBoundingClientRect(), to = quote.getBoundingClientRect();
+    const card = Object.assign(document.createElement("p"), { className: "flying", textContent: TIE }); card.setAttribute("aria-hidden", "true");
+    card.style.left = `${from.left - base.left}px`; card.style.top = `${from.top - base.top}px`; b.append(card);
+    const dx = to.left - from.left, dy = to.top - from.top, high = inner.offsetHeight;
+    quote.animate([{ height: "0px" }, { height: `${high}px` }], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)", delay: 420, fill: "backwards" }); quote.style.height = `${high}px`;
+    inner.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 1000 });
+    await card.animate([{ transform: "none" }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 40}px) rotate(3deg)`, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: 1, offset: 0.88 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }], { duration: 820, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" }).finished.catch(() => {});
+    card.remove(); if (alive()) quote.style.height = "";
+  };
+
   /* 본문을 적으면 흩어져 있던 것 가운데 맞는 것만 모인다 */
   const STRAY = ["시편 42편 노트", "로마서 3장 설교", "창세기 주석", "사도행전 2장 설교"];
   const gatherPrepare = (b) => {
@@ -126,6 +151,7 @@
 
   if (calm.matches || !Element.prototype.animate || !CSS.supports("transition-timing-function", "linear(0, 1)")) { document.querySelectorAll(".again").forEach((e) => { e.hidden = true; e.style.display = "none"; }); return; }
   scene("quote", quotePrepare, quotePlay);
+  scene("tie", tiePrepare, tiePlay);
   scene("gather", gatherPrepare, gatherPlay);
   // 글꼴이 자리를 잡은 뒤에 시작해야 원고가 제 책을 찾는다. 무슨 일이 있어도 책의 색은 돌려놓는다
   (document.fonts?.ready ?? Promise.resolve()).then(() => wait(500)).then(papers).catch(() => {}).finally(() => { document.querySelectorAll(".paper").forEach((e) => e.remove()); for (const b of ["창", "시", "눅", "롬", "요"]) window.shelf?.fill(b); });
