@@ -35,6 +35,7 @@ a{color:inherit;text-underline-offset:.25em}
 .pill:hover{background:var(--line)}
 .main-button{display:inline-flex;align-items:center;min-height:3.75rem;padding:.75rem 2rem;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:1.125rem;text-decoration:none}
 .main-button:hover{background:var(--body)}
+button.main-button,button.pill{border:0;cursor:pointer;font-family:inherit}[hidden]{display:none!important}[data-said]:empty{display:none}
 h1,h2,h3{color:var(--ink);margin:0}
 h1{font-size:clamp(2.5rem,8.2vw,6rem);font-weight:800;line-height:1.08;letter-spacing:-.05em;margin-top:clamp(1.5rem,5vw,4rem)}
 h2{font-size:clamp(1.875rem,4.4vw,3.25rem);font-weight:800;line-height:1.15;letter-spacing:-.045em}
@@ -120,6 +121,8 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
 .shots{display:grid;gap:1.5rem}.shots .shot{margin-top:0}.shots figure{margin:0}.shots figcaption{margin-top:.6rem;font-size:1rem;color:var(--mute)}
 @media(min-width:60rem){.panes{grid-template-columns:1fr 1fr;gap:2rem}.shots{grid-template-columns:repeat(3,1fr);margin-top:2rem}}
 @media(max-width:47.99rem){.paper{width:5.5rem;height:7rem;padding:.7rem .6rem}.paper::after{height:2.4rem}.stage{margin-inline:-.5rem}.shots{margin-top:2rem}}
+/* 아주 넓은 화면: 가운데를 넓히고 글줄은 늘리지 않는다 */
+@media(min-width:120rem){.wrap{max-width:100rem}.row{height:13rem}.case{min-height:44rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.again{display:none}}
 </style>
 </head>
@@ -134,8 +137,11 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
     <p class="lead">흩어진 한글 원고를 넣으면 성경 책별로 정리됩니다. 그 서재에서 공부하고, 다음 설교를 이어 씁니다.</p>
     <div class="get">
       <a class="main-button" data-file="win" data-hero href="#get">윈도우용 내려받기</a>
-      <p class="quiet">버전 <span data-version></span>. 윈도우와 맥에서 무료로 씁니다. <a href="#get">모두 보기</a></p>
+      <button type="button" class="main-button" data-send hidden>컴퓨터로 주소 보내기</button>
+      <button type="button" class="pill" data-copy hidden>주소 복사</button>
+      <p class="quiet">버전 <span data-version></span>. 윈도우와 맥에서 무료로 씁니다. <a href="#get">모두 보기</a> <a href="#terms">이용 조건</a></p>
     </div>
+    <p class="quiet" data-said role="status"></p>
     <p class="quiet phone">윈도우 PC나 맥에서 이 주소를 열어 내려받아 주세요. 휴대폰용은 아직 없습니다.</p>
     <div class="case" id="case" role="group" aria-label="성경 66권이 꽂힌 예시 책장. 화살표로 옮기고 Enter로 펼칩니다."></div>
     <p class="note">설교한 책은 진하게 드러납니다. 책을 눌러 펼쳐 보세요. 담긴 설교는 지어낸 예시입니다.</p>
@@ -248,10 +254,10 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
   <section class="wrap side">
     <h2>글은 목사님의<br>컴퓨터에 있습니다</h2>
     <ul class="facts">
-      <li><h3>넣은 글은 이 컴퓨터에만 저장합니다</h3><p>저희 서버로 보내지 않습니다. 그래서 컴퓨터가 고장 나면 함께 사라집니다. 설정의 “전체 내려받기”로 사본을 자주 받아 두세요.</p></li>
+      <li><h3>넣은 글은 이 컴퓨터에만 저장합니다</h3><p>저희 서버로 보내지 않습니다. 그래서 컴퓨터가 고장 나면 함께 사라집니다. 설정의 “전체 내려받기”로 사본을 자주 받아 두세요.</p><p>한 주 플래너의 성도 칸과 기도문은 이 컴퓨터 밖으로 나가지 않도록 그 사본에도 넣지 않습니다. 남기실 것은 따로 적어 두세요.</p></li>
       <li><h3>쓰시는 글은 저절로 저장합니다</h3><p>쉬지 않고 쓰셔도 3초마다 저장하고, 앱을 닫을 때도 먼저 저장합니다. 임시 저장을 눌러 두시면 나중에 그때의 글로 돌아갈 수 있습니다.</p></li>
       <li><h3>원본 파일은 건드리지 않습니다</h3><p>한글, 워드, PDF에서 글만 꺼내 옵니다. 원본은 있던 자리에 그대로 있습니다.</p></li>
-      <li><h3>AI는 설교를 대신 쓰지 않습니다</h3><p>AI 없이도 모든 기본 기능을 쓸 수 있습니다. 안티그래비티를 쓰시면 내 원고에서 다시 쓸 글을 찾고 서로 이을 것을 고르는 일을 맡길 수 있습니다. 그때 고르신 글과 거기에 견줄 조각만 구글로 갑니다.</p></li>
+      <li><h3>AI는 설교를 대신 쓰지 않습니다</h3><p>AI 없이도 모든 기본 기능을 쓸 수 있습니다. 안티그래비티를 쓰시면 내 원고에서 다시 쓸 글을 찾고 서로 이을 것을 고르는 일을 맡길 수 있습니다. 그때 고르신 글과 거기에 견줄 조각만 구글로 갑니다.</p><p>명령 창(CLI)에서 AI를 쓰실 때는 다릅니다. 그 AI는 설정에서 이은 서재 폴더의 글을 모두 읽을 수 있고, 읽은 글은 AI 회사로 갑니다. 묵상과 성도 칸, 기도문은 그 폴더에 두지 않습니다.</p></li>
       <li><h3>인터넷을 쓰는 때</h3><p>저작권이 끝난 주석을 펴거나, 묵상 사이트를 띄우거나, 앱 안의 브라우저와 AI를 쓰실 때입니다.</p></li>
     </ul>
   </section>
@@ -285,6 +291,14 @@ footer{margin-top:clamp(5rem,10vw,8rem);border-top:1px solid var(--line);padding
       <li><h3>받은 파일이 맞는지 확인하려면</h3><p>파일의 SHA-256 값이 아래와 같아야 합니다.</p><p>윈도우<br><code data-hash="win"></code></p><p>맥, 애플 칩<br><code data-hash="apple"></code></p><p>맥, 인텔 칩<br><code data-hash="intel"></code></p></li>
     </ul>
   </section>
+
+  <section class="wrap side" id="terms">
+    <h2>이용 조건</h2>
+    <ul class="facts">
+      <li><h3>기본은 누구나 무료입니다</h3><p>내 컴퓨터에서 쓰는 기능은 누구나 무료로 쓰십니다. 설교 서재와 글쓰기, 한 주 플래너, 설교 지도, 묵상, 위키가 모두 들어갑니다. 가입이나 결제 정보를 묻지 않습니다.</p></li>
+      <li><h3>서버 연결만 유료입니다</h3><p>여러 기기의 글을 맞추는 서버 연결은 아직 제공하지 않습니다. 시작하면 원하시는 분만 연결과 교육 비용을 내고 쓰시며, 금액은 이곳에 먼저 알려 드립니다. 신청하지 않으시면 비용이 생기지 않습니다.</p></li>
+    </ul>
+  </section>
 </main>
 <footer><div class="wrap">강단 서재. 목회 AI 연구소에서 만듭니다. 화면 속 설교는 모두 지어낸 예시입니다.</div></footer>
 <dialog class="tome" id="tome" aria-labelledby="tome-name">
@@ -301,6 +315,14 @@ const R=window.RELEASE;
 document.querySelectorAll("[data-file]").forEach(a=>{a.href=R.files[a.dataset.file].url});
 // 맥의 칩은 브라우저가 알려주지 않으므로 고르는 자리로 보낸다
 if(/Mac/.test(navigator.platform)&&!navigator.maxTouchPoints){const h=document.querySelector("[data-hero]");h.href="#get";h.textContent="맥용 내려받기"}
+// 휴대폰에는 설치할 수 없으니 컴퓨터로 주소를 보내게 한다
+if(/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)){
+  const $=s=>document.querySelector(s),url=$("link[rel=canonical]").href,say=t=>{$("[data-said]").textContent=t};
+  const copy=()=>(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>say("주소를 복사했습니다. 메일이나 메신저에 붙여넣어 컴퓨터에서 열어 주세요."),()=>say("컴퓨터에서 이 주소를 열어 주세요: "+url));
+  $("[data-hero]").hidden=true;$("[data-copy]").hidden=false;$("[data-copy]").onclick=copy;
+  if(navigator.share){$("[data-send]").hidden=false;$("[data-send]").onclick=()=>navigator.share({title:"강단 서재",url}).catch(e=>{if(e.name!=="AbortError")void copy()})}
+  else $("[data-copy]").className="main-button";
+}
 document.querySelector("[data-version]").textContent=R.version;
 document.querySelectorAll("[data-ver]").forEach(e=>{e.textContent=R.files[e.dataset.ver].version});
 document.querySelector("[data-behind]").hidden=R.files.apple.version===R.version;

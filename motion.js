@@ -21,20 +21,21 @@
     const shelf = window.shelf, box = $("#case"), r0 = box.getBoundingClientRect();
     if (!shelf || scrollY > innerHeight / 2 || r0.top > innerHeight * 1.6) return;
     const list = [["창 12장", "창", -9], ["시 42편", "시", 7], ["눅 15장", "눅", -4], ["롬 3장", "롬", 11], ["요 4장", "요", -13]];
-    const wide = innerWidth >= 960, head = $("h1").getBoundingClientRect();
+    const head = $("h1").getBoundingClientRect();
+    // 글자를 가리지 않는 자리에만 놓는다. 기울 때 왼쪽으로 도는 만큼과 종이 너비까지 들어갈 자리가 없으면 책장 위에 놓는다
+    const text = Math.max(...[...document.querySelectorAll("h1, .lead")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right; })) + 120;
+    const wide = innerWidth >= 960 && text + 220 < document.documentElement.clientWidth;
     const spots = wide
       ? [[0.7, 0.02], [0.84, -0.06], [0.76, 0.62], [0.9, 0.5], [0.66, 0.95]].map(([x, y]) => [r0.left + r0.width * x, head.top + head.height * y])
       : [[0, 14], [0.2, 44], [0.4, 10], [0.58, 52], [0.74, 18]].map(([x, y]) => [r0.left + r0.width * x, r0.top + y]);
     list.forEach(([, short]) => shelf.empty(short));
-    // 글자를 가리지 않는 자리에만 놓는다
-    const text = wide ? Math.max(...[...document.querySelectorAll("h1, .lead")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right; })) + 24 : 0;
     const sheets = list.map(([name, short, turn], i) => {
       const e = Object.assign(document.createElement("div"), { className: "paper", textContent: name }); e.setAttribute("aria-hidden", "true");
-      const [x, y] = [Math.max(spots[i][0], text), spots[i][1] + scrollY];
+      const [x, y] = [wide ? Math.max(spots[i][0], text) : spots[i][0], spots[i][1] + scrollY];
       document.body.append(e);
       const w = e.offsetWidth, left = Math.min(x, document.documentElement.clientWidth - w - 8);
       e.style.left = `${left}px`; e.style.top = `${y}px`;
-      run(e, [{ transform: `translateY(-3rem) rotate(${turn * 2.5}deg)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: `rotate(${turn}deg)`, opacity: 1 }], { delay: i * 70, duration: 800 });
+      run(e, [{ transform: wide ? `translateY(-3rem) rotate(${turn * 2.5}deg)` : `translateY(2rem) rotate(${turn}deg)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: `rotate(${turn}deg)`, opacity: 1 }], { delay: i * 70, duration: 800 });
       return { e, short, turn };
     });
     await wait(1300);
@@ -42,10 +43,13 @@
       await wait(i * 240);
       const to = shelf.spot(short), a = { x: parseFloat(e.style.left), y: parseFloat(e.style.top) - scrollY }, w = e.offsetWidth, h = e.offsetHeight;
       const dx = to.left - a.x, dy = to.top - a.y, small = `scale(${to.width / w}, ${to.height / h})`;
-      const up = Math.min(-60, dy * 0.15) - 40;
+      // 제목 위를 지나지 않게, 넓은 화면에서는 책장 높이까지 내려온 뒤 옆으로 난다
+      const down = Math.max(0, r0.top - a.y - 8);
       const fly = e.animate([
         { transform: `rotate(${turn}deg)`, easing: "cubic-bezier(.3,0,.5,1)" },
-        { transform: `translate(${dx * 0.55}px, ${up}px) rotate(${-turn}deg) scale(.8)`, offset: 0.45, easing: "cubic-bezier(.5,0,.9,.6)" },
+        wide
+          ? { transform: `translate(0, ${down}px) rotate(${Math.abs(turn) / 2}deg) scale(.7)`, offset: 0.45, easing: "cubic-bezier(.4,0,.8,.7)" }
+          : { transform: `translate(${dx * 0.55}px, -28px) rotate(${Math.abs(turn) / 2}deg) scale(.8)`, offset: 0.45, easing: "cubic-bezier(.5,0,.9,.6)" },
         { transform: `translate(${dx}px, ${dy}px) ${small}`, opacity: 1, offset: 0.96 },
         { transform: `translate(${dx}px, ${dy}px) ${small}`, opacity: 0 },
       ], { duration: 720, fill: "forwards" });
